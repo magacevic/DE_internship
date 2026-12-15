@@ -1,0 +1,24 @@
+
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Environment variables and secrets
+.env
+
+# Large datasets
+data/raw/formula1DataEngineeringDataset.csv
+
+# IDE settings
+.vscode/
+
+# OS files
+.DS_Store
+Thumbs.db
