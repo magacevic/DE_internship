@@ -1,12 +1,19 @@
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
+import os
+from dotenv import load_dotenv
+from pathlib import Path
+
+project_root = Path(__file__).resolve().parent
+
+load_dotenv(project_root / ".env")
 
 #Config
-username = "postgres"
-password = "Leksikon88!!"
-host = "localhost"
-port = 5432
-database_name = "formula1"
+username = os.getenv("DB_USERNAME")
+password = os.getenv("DB_PASSWORD")
+host = os.getenv("DB_HOST")
+port = int(os.getenv("DB_PORT"))
+database_name = os.getenv("DB_NAME")
 
 def get_admin_engine():
 
@@ -49,8 +56,9 @@ def main():
     finally:
         admin_engine.dispose()
 
+    engine = get_database_engine()
+
     try:
-        engine = get_database_engine()
         create_schemas(engine)
     except Exception as e:
         print(f"Error while setting up database: {e}")

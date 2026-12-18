@@ -8,7 +8,6 @@ root_dir = Path(__file__).resolve().parent.parent
 outputs_dir = root_dir / "outputs"
 
 df = load_csv("formula1DataEngineeringDataset.csv")
-#print(df.head())
 
 
 def printing_info(df):
