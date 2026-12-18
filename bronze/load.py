@@ -19,25 +19,27 @@ def create_bronze_table(engine):
         connection.execute(text(create_table_query))
 
     print("Bronze table created")
-
-def truncate_bronze_table(engine):
-    truncate_table_query = f"""
-        truncate table bronze.{BRONZE_TABLE};
-    """
-
-    with engine.begin() as connection:
-        connection.execute(text(truncate_table_query))
+    
 
 def full_load(engine, csv_path):
     start_time = time.time()
 
-    df = pd.read_csv(f1_dataset_path, dtype=str, keep_default_na=False)
-    df = df.drop(columns=["Unnamed: 0"])
-    df.columns = df.columns.str.lower()
+    with engine.begin() as connection:
 
-    csv_len = len(df)
+        connection.execute(text(f"TRUNCATE TABLE {BRONZE_SCHEMA}.{BRONZE_TABLE}"))
 
-    df.to_sql(name = BRONZE_TABLE, con=engine, schema=BRONZE_SCHEMA, if_exists="append", index=False, chunksize=10000)
+        df = pd.read_csv(f1_dataset_path, dtype=str, keep_default_na=False)
+        df = df.drop(columns=["Unnamed: 0"])
+        df.columns = df.columns.str.lower()
+
+        csv_len = len(df)
+
+        df.to_sql(name = BRONZE_TABLE, con=engine, schema=BRONZE_SCHEMA, if_exists="append", index=False, chunksize=10000)
+
+        db_count = connection.execute(text(f"SELECT COUNT(*) FROM {BRONZE_SCHEMA}.{BRONZE_TABLE}")).scalar()
+
+        if csv_len != db_count:
+            raise ValueError("Fail")
 
     end_time = time.time()
 
@@ -50,7 +52,7 @@ def validate_load(engine, csv_len):
 
     count_query = f"""
         select count(*)
-        from bronze.{BRONZE_TABLE};
+        from {BRONZE_SCHEMA}.{BRONZE_TABLE};
     """
 
     with engine.connect() as connection:
@@ -67,7 +69,6 @@ def main():
 
     try:
         create_bronze_table(engine)
-        truncate_bronze_table(engine)
         csv_len = full_load(engine, f1_dataset_path)
         validate_load(engine, csv_len)
 

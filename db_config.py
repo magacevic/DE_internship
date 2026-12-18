@@ -60,8 +60,6 @@ def main():
 
     try:
         create_schemas(engine)
-    except Exception as e:
-        print(f"Error while setting up database: {e}")
     finally:
         if engine is not None:
             engine.dispose()
