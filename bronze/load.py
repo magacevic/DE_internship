@@ -3,7 +3,7 @@ from sqlalchemy import create_engine, text
 from pathlib import Path
 import time
 from db_config import get_database_engine
-
+from bronze.validate import validate_load
 from project_config import (f1_dataset_path,BRONZE_SCHEMA,BRONZE_TABLE)
 
 project_root = Path(__file__).resolve().parent.parent
@@ -19,7 +19,7 @@ def create_bronze_table(engine):
         connection.execute(text(create_table_query))
 
     print("Bronze table created")
-    
+
 
 def full_load(engine, csv_path):
     start_time = time.time()
@@ -47,21 +47,6 @@ def full_load(engine, csv_path):
     print(f"Loading time: {end_time - start_time:.2f} seconds.")
 
     return csv_len
-
-def validate_load(engine, csv_len):
-
-    count_query = f"""
-        select count(*)
-        from {BRONZE_SCHEMA}.{BRONZE_TABLE};
-    """
-
-    with engine.connect() as connection:
-        db_count = connection.execute(text(count_query)).scalar()
-
-    if csv_len == db_count:
-        print(f"Validation successful! CSV: {csv_len}, Database: {db_count}")
-    else:
-        raise ValueError(f"Validation failed! CSV: {csv_len}, Database: {db_count}")
 
 def main():
 
