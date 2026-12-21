@@ -8,7 +8,6 @@ root_dir = Path(__file__).resolve().parent.parent
 outputs_dir = root_dir / "outputs"
 
 df = load_csv("formula1DataEngineeringDataset.csv")
-#print(df.head())
 
 
 def printing_info(df):
@@ -117,16 +116,21 @@ def plot_constructors_per_gp(df, year):
     plt.show()
     plt.close()
 
+def different_numbers_for_ricciardo(df):
+    ricciardo_df = df[(df['surname'] == 'Ricciardo') & (df['forename'] == 'Daniel')]
+    different_numbers = ricciardo_df['number'].nunique()
+    print(f"Different numbers for Ricciardo: {different_numbers}")
+
 
 if __name__ == "__main__":
     #printing_info(df)
     #where_position_columns_differ(df)
-    plot_gps_per_year(df)
-    plot_laps_per_race(df)
+    #plot_gps_per_year(df)
+    #plot_laps_per_race(df)
     #max_speed_per_gp(df)
 
-    plot_status_distribution(df, 2012)  #For example: Plot status distribution for the year 2012
+    #plot_status_distribution(df, 2012)  #For example: Plot status distribution for the year 2012
 
-    plot_constructors_per_gp(df, 2012)  #For example: Plot number of constructors per Grand Prix for the year 2012
+    #plot_constructors_per_gp(df, 2012)  #For example: Plot number of constructors per Grand Prix for the year 2012
 
-    
+    different_numbers_for_ricciardo(df)
