@@ -21,14 +21,14 @@ def create_bronze_table(engine):
     print("Bronze table created")
 
 
-def full_load(engine, f1_dataset_path):
+def full_load(engine):
     start_time = time.time()
 
     with engine.begin() as connection:
 
-        connection.execute(text(f"TRUNCATE TABLE {BRONZE_SCHEMA}.{BRONZE_TABLE}"))
-
         df = pd.read_csv(f1_dataset_path, dtype=str, keep_default_na=False)
+        connection.execute(text(f"TRUNCATE TABLE {BRONZE_SCHEMA}.{BRONZE_TABLE}"))
+        
         df = df.drop(columns=["Unnamed: 0"])
         df.columns = df.columns.str.lower()
 
@@ -49,7 +49,7 @@ def main():
 
     try:
         create_bronze_table(engine)
-        csv_len = full_load(engine, f1_dataset_path)
+        csv_len = full_load(engine)
         validate_load(engine, csv_len)
 
         print("Bronze full load completed")
