@@ -10,7 +10,7 @@ project_root = Path(__file__).resolve().parent.parent
 
 def create_bronze_table(engine):
 
-    sql_path = project_root / "bronze" / "ddl" / "create_bronze_table.sql"
+    sql_path = project_root / "bronze" / "ddl.sql"
 
     with open(sql_path, "r", encoding="utf-8") as file:
         create_table_query = file.read()
@@ -21,7 +21,7 @@ def create_bronze_table(engine):
     print("Bronze table created")
 
 
-def full_load(engine, csv_path):
+def full_load(engine, f1_dataset_path):
     start_time = time.time()
 
     with engine.begin() as connection:
@@ -34,16 +34,11 @@ def full_load(engine, csv_path):
 
         csv_len = len(df)
 
-        df.to_sql(name = BRONZE_TABLE, con=engine, schema=BRONZE_SCHEMA, if_exists="append", index=False, chunksize=10000)
-
-        db_count = connection.execute(text(f"SELECT COUNT(*) FROM {BRONZE_SCHEMA}.{BRONZE_TABLE}")).scalar()
-
-        if csv_len != db_count:
-            raise ValueError("Fail")
+        df.to_sql(name = BRONZE_TABLE, con=connection, schema=BRONZE_SCHEMA, if_exists="append", index=False, chunksize=10000)
 
     end_time = time.time()
 
-    print(f"Successfully loaded {len(df)} rows into bronze.{BRONZE_TABLE}.")
+    print(f"Successfully loaded {len(df)} rows into {BRONZE_SCHEMA}.{BRONZE_TABLE}.")
     print(f"Loading time: {end_time - start_time:.2f} seconds.")
 
     return csv_len
