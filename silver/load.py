@@ -6,10 +6,6 @@ from sqlalchemy import text
 from db_config import get_database_engine
 from project_config import SILVER_SCHEMA, SILVER_TABLE, BRONZE_SCHEMA, BRONZE_TABLE
 from silver.validate import (
-    date_columns,
-    decimal_columns,
-    integer_columns,
-    time_columns,
     validate,
     validate_after_load,
     validate_not_null_counts,

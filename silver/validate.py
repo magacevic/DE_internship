@@ -184,16 +184,16 @@ def validate_after_load(engine, df):
 
 def validate_not_null_counts(df_before, df_after):
 
+    mismatch = {}
+
     for column in df_before.columns:
         before_count = df_before[column].notna().sum()
         after_count = df_after[column].notna().sum()
 
-        print(f"{column}: before={before_count}, after={after_count}")
-
         if before_count != after_count:
-            raise ValueError(
-                f"NOT NULL failed for: {column}. "
-                f"Before: {before_count}, After: {after_count}"
-            )
+            mismatch[column] = {"before": before_count, "after": after_count}
 
-        print("Not null values are okay")
+    if mismatch:
+        raise ValueError(f"NOT NULL mismatches. Differences: {mismatch}")
+
+    print(f"NOT NULL validation passed for all {len(df_before.columns)} columns.")
