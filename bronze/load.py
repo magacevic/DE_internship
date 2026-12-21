@@ -24,9 +24,10 @@ def create_bronze_table(engine):
 def full_load(engine):
     start_time = time.time()
 
+    df = pd.read_csv(f1_dataset_path, dtype=str, keep_default_na=False)
+
     with engine.begin() as connection:
 
-        df = pd.read_csv(f1_dataset_path, dtype=str, keep_default_na=False)
         connection.execute(text(f"TRUNCATE TABLE {BRONZE_SCHEMA}.{BRONZE_TABLE}"))
         
         df = df.drop(columns=["Unnamed: 0"])
