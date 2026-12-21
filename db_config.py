@@ -36,14 +36,6 @@ def get_database_engine():
     database_url = URL.create(drivername="postgresql+psycopg2", username=username, password=password, host=host, port=port, database=database_name)
     return create_engine(database_url)
 
-def create_schemas(engine):
-
-    schemas = ["bronze", "silver", "gold"]
-
-    with engine.begin() as connection:
-        for schema in schemas:
-            connection.execute(text(f'CREATE SCHEMA IF NOT EXISTS "{schema}"'))
-            print(f"Schema '{schema}' is ready.")
 
 def main():
 
@@ -55,14 +47,6 @@ def main():
         return
     finally:
         admin_engine.dispose()
-
-    engine = get_database_engine()
-
-    try:
-        create_schemas(engine)
-    finally:
-        if engine is not None:
-            engine.dispose()
 
 if __name__ == "__main__":
     main()

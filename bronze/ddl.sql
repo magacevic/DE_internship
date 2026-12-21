@@ -1,3 +1,4 @@
+CREATE SCHEMA IF NOT EXISTS BRONZE;
 
 CREATE TABLE IF NOT EXISTS bronze.formula1_raw (
     resultid TEXT,
