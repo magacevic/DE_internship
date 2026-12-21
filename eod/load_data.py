@@ -1,10 +1,11 @@
-import numpy as np
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
 
 root_dir = Path(__file__).resolve().parent.parent
 
 data_dir = root_dir / "data" / "raw"
+
 
 def load_csv(file_name):
     file_path = data_dir / file_name
