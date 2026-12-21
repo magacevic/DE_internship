@@ -3,7 +3,7 @@ from sqlalchemy import text
 from db_config import get_database_engine
 import pandas as pd
 from project_config import (f1_dataset_path,SILVER_SCHEMA,SILVER_TABLE)
-from silver.validate import (validate_before_conversion, validate_after_conversion, integer_columns, decimal_columns, date_columns, time_columns)
+from silver.validate import (validate_after_load, validate_before_conversion, validate_after_conversion, integer_columns, decimal_columns, date_columns, time_columns)
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DDL_PATH = PROJECT_ROOT / "silver" / "ddl.sql"
@@ -156,6 +156,8 @@ def main():
         print(df.columns.tolist())
 
         silver_load(df, engine)
+
+        validate_after_load(engine, df)
 
     finally:
         engine.dispose()

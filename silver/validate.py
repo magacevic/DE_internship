@@ -1,4 +1,5 @@
-
+from sqlalchemy import text
+from project_config import (SILVER_SCHEMA, SILVER_TABLE)
 import pandas as pd
 
 integer_columns = [
@@ -163,3 +164,53 @@ def validate_after_conversion(df):
     check_data_types(df)
 
     print("\nValidation completed!")
+
+
+def validate_row_count(engine, df):
+
+    query = text(f"""
+        SELECT COUNT(*)
+        FROM "{SILVER_SCHEMA}"."{SILVER_TABLE}";
+    """)
+
+    with engine.connect() as connection:
+        db_count = connection.execute(query).scalar()
+
+    expected_count = len(df)
+
+    print(f"Expected rows: {expected_count}")
+    print(f"Actual rows: {db_count}")
+
+    if expected_count == db_count:
+        print("Row count validation passed!")
+    else:
+        print("Row count validation failed!")
+
+def validate_column_types(engine):
+
+    query = text("""
+        SELECT column_name, data_type
+        FROM information_schema.columns
+        WHERE table_schema = :schema
+          AND table_name = :table
+        ORDER BY ordinal_position;
+    """)
+
+    with engine.connect() as connection:
+        columns = connection.execute(
+            query,
+            {
+                "schema": SILVER_SCHEMA,
+                "table": SILVER_TABLE
+            }
+        ).fetchall()
+
+    for column in columns:
+        print(f"{column.column_name}: {column.data_type}")
+
+
+def validate_after_load(engine, df):
+
+    validate_row_count(engine, df)
+    validate_column_types(engine)
+    print("\nPost-load validation completed!")
