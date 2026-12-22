@@ -39,7 +39,7 @@ create table if not exists gold.dimcircuit(
     circuitid int primary key not null,
     circuitref varchar(255),
     circuit_name varchar(255),
-    location varchar(255),
+    race_location varchar(255),
     country varchar(255),
     lat decimal(10,5),
     lng decimal(10,5),
@@ -47,7 +47,8 @@ create table if not exists gold.dimcircuit(
     circuit_url varchar(500)
 );
 
---dimRace has a fk towards dimdate
+
+--dimRace has a fk towards dimdate and towards dimcircuit
 create table if not exists gold.dimrace(
     raceid int primary key not null,
     circuitid int not null,
