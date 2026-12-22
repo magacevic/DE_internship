@@ -8,7 +8,7 @@ from project_config import SILVER_SCHEMA, SILVER_TABLE, GOLD_SCHEMA
 from gold.tables import dim_tables, fact_tables
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
-DDL_PATH = PROJECT_ROOT / "gold" / "ddl.sql"
+DDL_PATH = PROJECT_ROOT / "gold" / "sql" / "ddl.sql"
 
 
 def create_gold_tables(engine):
@@ -19,28 +19,6 @@ def create_gold_tables(engine):
         connection.execute(text(ddl))
 
     print("Gold tables created")
-
-
-def truncate_gold_tables(engine):
-
-    query = text(f"""
-        TRUNCATE TABLE
-            {GOLD_SCHEMA}.factresult,
-            {GOLD_SCHEMA}.factlap,
-            {GOLD_SCHEMA}.factpitstop,
-            {GOLD_SCHEMA}.factconstructorstandings,
-            {GOLD_SCHEMA}.dimrace,
-            {GOLD_SCHEMA}.dimdate,
-            {GOLD_SCHEMA}.dimstatus,
-            {GOLD_SCHEMA}.dimconstructor,
-            {GOLD_SCHEMA}.dimdriver,
-            {GOLD_SCHEMA}.dimcircuit;
-    """)
-
-    with engine.begin() as connection:
-        connection.execute(query)
-
-    print("Gold tables truncated successfully!")
 
 
 def transform_data(df):
@@ -185,6 +163,14 @@ def transform_data(df):
         factresult["race_date"], errors="coerce"
     ).dt.date
 
+    factresult = factresult.rename(
+        columns={
+            "points_driverstandings": "cumulative_points_driver",
+            "position_driverstandings": "cumulative_position_driver",
+            "positiontext_driverstandings": "cumulative_positiontext_driver",
+        }
+    )
+
     factresult = factresult.drop_duplicates()
 
     # factlap
@@ -194,7 +180,6 @@ def transform_data(df):
             "raceid",
             "lap",
             "position_laptimes",
-            "time_laptimes",
             "milliseconds_laptimes",
         ]
     ].copy()
@@ -293,7 +278,22 @@ def load_gold(engine):
     transformed_tables = transform_data(df)
     print("Data transformation completed.")
 
-    truncate_gold_tables(engine)
+    query_truncate = text(f"""
+            TRUNCATE TABLE
+                {GOLD_SCHEMA}.factresult,
+                {GOLD_SCHEMA}.factlap,
+                {GOLD_SCHEMA}.factpitstop,
+                {GOLD_SCHEMA}.factconstructorstandings,
+                {GOLD_SCHEMA}.dimrace,
+                {GOLD_SCHEMA}.dimdate,
+                {GOLD_SCHEMA}.dimstatus,
+                {GOLD_SCHEMA}.dimconstructor,
+                {GOLD_SCHEMA}.dimdriver,
+                {GOLD_SCHEMA}.dimcircuit;
+        """)
+
+    with engine.begin() as connection:
+        connection.execute(query_truncate)
 
     load_dimensions(engine, transformed_tables)
     print("Dimensions successfully loaded.")

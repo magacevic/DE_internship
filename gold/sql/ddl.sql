@@ -74,7 +74,6 @@ create table if not exists gold.factlap(
     raceid int not null,
     lap smallint not null,
     position_laptimes smallint,
-    time_laptimes time,
     milliseconds_laptimes int,
 
     primary key (driverid, raceid, lap),
@@ -145,9 +144,9 @@ create table if not exists gold.factresult(
     fastestlapspeed decimal(10,5),
 
     driverstandingsid int,
-    points_driverstandings decimal(8,2),
-    position_driverstandings smallint,
-    positiontext_driverstandings varchar(255),
+    cumulative_points_driver decimal(8,2),
+    cumulative_position_driver smallint,
+    cumulative_positiontext_driver varchar(255),
     wins_up_to_race smallint,
 
     foreign key (raceid)

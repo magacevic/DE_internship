@@ -10,7 +10,7 @@ def validate_load(engine, csv_len):
     """
 
     with engine.connect() as connection:
-        db_count = connection.execute(text(count_query)).scalar()
+        db_count = connection.execute(text(count_query)).scalar_one()
 
     if csv_len == db_count:
         print(f"Validation successful! CSV: {csv_len}, Database: {db_count}")
