@@ -59,7 +59,7 @@ def replace_missing_values(df):
 
 def clean_text_columns(df):
 
-    text_columns = df.select_dtypes(include=["object", "str"]).columns
+    text_columns = df.select_dtypes(include=["object"]).columns
 
     for column in text_columns:
         df[column] = df[column].str.strip()
