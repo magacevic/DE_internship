@@ -34,7 +34,7 @@ def create_silver_table(engine):  # checked
     print("Silver table created!")
 
 
-def extract_from_bronze(engine):  # checked
+def extract_from_bronze(engine):
 
     query = f"""
         SELECT *
@@ -48,7 +48,7 @@ def extract_from_bronze(engine):  # checked
     return df
 
 
-def replace_missing_values(df):  # checked
+def replace_missing_values(df):
 
     df = df.replace(r"^\s*\\N\s*$", None, regex=True)
     df = df.replace(r"^\s*$", None, regex=True)
@@ -90,7 +90,7 @@ def convert_data_types(df):
     return df
 
 
-def rename_columns(df):  # checked
+def rename_columns(df):
 
     df = df.rename(columns=column_mapping)
 
@@ -99,7 +99,7 @@ def rename_columns(df):  # checked
     return df
 
 
-def drop_unnecessary_columns(df):  # checked
+def drop_unnecessary_columns(df):
 
     columns_to_drop = [
         "fp1_date",

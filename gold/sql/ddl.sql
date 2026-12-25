@@ -91,7 +91,6 @@ create table if not exists gold.factpitstop(
     raceid int not null,
     stop smallint not null,
     lap_pitstops smallint,
-    time_pitstops time,
     milliseconds_pitstops bigint,
 
     primary key (driverid, raceid, stop),
