@@ -7,7 +7,6 @@ from project_config import GOLD_SCHEMA
 from gold.validate import (
     validate_duplicated,
     validate_row_counts,
-    validate_primary_keys,
     validate_data,
     rows_throughout_layers,
 )
