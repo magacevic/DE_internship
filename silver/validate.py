@@ -1,59 +1,21 @@
-from sqlalchemy import text
-from project_config import (SILVER_SCHEMA, SILVER_TABLE)
 import pandas as pd
+from sqlalchemy import text
 
-integer_columns = [
-    "resultid",
-    "raceid",
-    "driverid",
-    "constructorid",
-    "number",
-    "grid",
-    "position",
-    "positionorder",
-    "laps",
-    "milliseconds",
-    "fastestlap",
-    "rank",
-    "statusid",
-    "year",
-    "round",
-    "circuitid",
-    "alt",
-    "number_drivers",
-    "lap",
-    "position_laptimes",
-    "milliseconds_laptimes",
-    "stop",
-    "lap_pitstops",
-    "milliseconds_pitstops",
-    "driverstandingsid",
-    "position_driverstandings",
-    "wins",
-    "constructorstandingsid",
-    "position_constructorstandings",
-    "wins_constructorstandings"
-]
+from project_config import SILVER_SCHEMA, SILVER_TABLE
+from silver.columns_config import (
+    integer_columns,
+    decimal_columns,
+    date_columns,
+    time_columns,
+)
 
-decimal_columns = [
-    "points",
-    "fastestlapspeed",
-    "lat",
-    "lng",
-    "points_driverstandings",
-    "points_constructorstandings"
-]
 
-date_columns = [
-    "date",
-    "dob",
-    "quali_date"
-]
+def raise_if_invalid(invalid_counts, validation_name):
 
-time_columns = [
-    "time_races",
-    "quali_time"
-]
+    errors = {column: count for column, count in invalid_counts.items() if count > 0}
+
+    if errors:
+        raise ValueError(f"{validation_name} failed! Invalid values: {errors}")
 
 
 def check_missing_values(df):
@@ -84,59 +46,63 @@ def validate_numeric_columns(df):
 
     print("\nNumeric columns validation:")
 
-    for column in integer_columns:
+    invalid_counts = {}
 
+    for column in integer_columns:
         values = pd.to_numeric(df[column], errors="coerce")
 
-        invalid = (
-            df[column].notna() &
-            (
-                values.isna() |
-                (values % 1 != 0)
-            )
-        )
+        invalid = df[column].notna() & (values.isna() | (values % 1 != 0))
+
+        invalid_counts[column] = int(invalid.sum())
 
         print(f"{column}: {invalid.sum()} invalid values")
 
     for column in decimal_columns:
-
         values = pd.to_numeric(df[column], errors="coerce")
 
         invalid = df[column].notna() & values.isna()
 
+        invalid_counts[column] = int(invalid.sum())
+
         print(f"{column}: {invalid.sum()} invalid values")
+
+    raise_if_invalid(invalid_counts, "Numeric columns validation")
 
 
 def validate_date_columns(df):
 
     print("\nDate columns validation:")
 
-    for column in date_columns:
+    invalid_counts = {}
 
-        values = pd.to_datetime(
-            df[column],
-            errors="coerce"
-        )
+    for column in date_columns:
+        values = pd.to_datetime(df[column], errors="coerce")
 
         invalid = df[column].notna() & values.isna()
 
+        invalid_counts[column] = int(invalid.sum())
+
         print(f"{column}: {invalid.sum()} invalid values")
+
+    raise_if_invalid(invalid_counts, "Date columns validation")
+
 
 def validate_time_columns(df):
 
     print("\nTime columns validation:")
 
-    for column in time_columns:
+    invalid_counts = {}
 
-        values = pd.to_datetime(
-            df[column],
-            format="%H:%M:%S",
-            errors="coerce"
-        )
+    for column in time_columns:
+        values = pd.to_datetime(df[column], format="%H:%M:%S", errors="coerce")
 
         invalid = df[column].notna() & values.isna()
 
+        invalid_counts[column] = int(invalid.sum())
+
         print(f"{column}: {invalid.sum()} invalid values")
+
+    raise_if_invalid(invalid_counts, "Time columns validation")
 
 
 def check_data_types(df):
@@ -159,7 +125,7 @@ def validate_before_conversion(df):
     validate_time_columns(df)
 
 
-def validate_after_conversion(df):
+def validate(df):
 
     check_data_types(df)
 
@@ -181,10 +147,14 @@ def validate_row_count(engine, df):
     print(f"Expected rows: {expected_count}")
     print(f"Actual rows: {db_count}")
 
-    if expected_count == db_count:
-        print("Row count validation passed!")
-    else:
-        print("Row count validation failed!")
+    if expected_count != db_count:
+        raise ValueError(
+            f"Row count validation failed! "
+            f"Expected: {expected_count}, Actual: {db_count}"
+        )
+
+    print("Row count okay")
+
 
 def validate_column_types(engine):
 
@@ -198,11 +168,7 @@ def validate_column_types(engine):
 
     with engine.connect() as connection:
         columns = connection.execute(
-            query,
-            {
-                "schema": SILVER_SCHEMA,
-                "table": SILVER_TABLE
-            }
+            query, {"schema": SILVER_SCHEMA, "table": SILVER_TABLE}
         ).fetchall()
 
     for column in columns:
@@ -214,3 +180,20 @@ def validate_after_load(engine, df):
     validate_row_count(engine, df)
     validate_column_types(engine)
     print("\nPost-load validation completed!")
+
+
+def validate_not_null_counts(df_before, df_after):
+
+    mismatch = {}
+
+    for column in df_before.columns:
+        before_count = df_before[column].notna().sum()
+        after_count = df_after[column].notna().sum()
+
+        if before_count != after_count:
+            mismatch[column] = {"before": before_count, "after": after_count}
+
+    if mismatch:
+        raise ValueError(f"NOT NULL mismatches. Differences: {mismatch}")
+
+    print(f"NOT NULL validation passed for all {len(df_before.columns)} columns.")

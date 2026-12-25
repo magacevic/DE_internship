@@ -1,0 +1,65 @@
+integer_columns = [
+    "resultid",
+    "raceid",
+    "driverid",
+    "constructorid",
+    "number",
+    "grid",
+    "position",
+    "positionorder",
+    "laps",
+    "milliseconds",
+    "fastestlap",
+    "rank",
+    "statusid",
+    "year",
+    "round",
+    "circuitid",
+    "alt",
+    "number_drivers",
+    "lap",
+    "position_laptimes",
+    "milliseconds_laptimes",
+    "stop",
+    "lap_pitstops",
+    "milliseconds_pitstops",
+    "driverstandingsid",
+    "position_driverstandings",
+    "wins",
+    "constructorstandingsid",
+    "position_constructorstandings",
+    "wins_constructorstandings",
+]
+
+decimal_columns = [
+    "points",
+    "fastestlapspeed",
+    "lat",
+    "lng",
+    "points_driverstandings",
+    "points_constructorstandings",
+]
+
+date_columns = ["date", "dob", "quali_date"]
+
+time_columns = ["time_races", "quali_time"]
+
+column_mapping = {
+    "name_x": "grand_prix_name",
+    "name_y": "circuit_name",
+    "url_x": "gp_url",
+    "url_y": "circuit_url",
+    "date": "race_date",
+    "year": "race_year",
+    "round": "race_round",
+    "number": "number_in_race",
+    "number_drivers": "usual_number",
+    "laps": "laps_driven",
+    "time": "race_time",
+    "code": "driver_code",
+    "wins": "wins_up_to_race",
+    "location": "race_location",
+    "url": "url_driver",
+    "name": "constructor_name",
+    "nationality_constructors": "constructor_nationality",
+}
