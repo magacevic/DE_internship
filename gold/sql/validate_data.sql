@@ -16,8 +16,8 @@ with invalid_records as (
                 count(*)
             from {GOLD_SCHEMA}.dimrace
             where race_date is null
-                or race_date < date '2012-01-01'
-                or race_date > date '2023-12-31'
+                or race_date < date '1950-05-13'
+                or race_date > current_date
 
             union all
 

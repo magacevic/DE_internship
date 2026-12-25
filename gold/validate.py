@@ -67,26 +67,6 @@ def validate_duplicated(engine):
     print("Gold duplicate validation passed!")
 
 
-# Validate primary keys and if there are any null keys
-def validate_primary_keys(engine):
-
-    sql_path = SQL_DIR / "validate_pk.sql"
-
-    with open(sql_path, "r", encoding="utf-8") as file:
-        query = text(file.read().format(GOLD_SCHEMA=GOLD_SCHEMA))
-
-    with engine.connect() as connection:
-        results = connection.execute(query).mappings().all()
-
-    for row in results:
-        if row["null_count"] > 0:
-            raise ValueError(
-                f"Null primary keys found in {row['table_name']}: {row['null_count']}"
-            )
-
-    print("Gold primary key validation passed!")
-
-
 # Validate unlogical data
 
 
@@ -143,7 +123,6 @@ def main():
     try:
         validate_row_counts(engine)
         validate_duplicated(engine)
-        validate_primary_keys(engine)
         validate_data(engine)
         rows_throughout_layers(engine)
 

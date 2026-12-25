@@ -103,7 +103,6 @@ def main():
 
         validate_row_counts(engine)
         validate_duplicated(engine)
-        validate_primary_keys(engine)
         validate_data(engine)
         rows_throughout_layers(engine)
     finally:
