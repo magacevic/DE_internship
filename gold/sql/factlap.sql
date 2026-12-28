@@ -1,3 +1,4 @@
+truncate table gold.factlap;
 
 insert into gold.factlap (
     driverid,

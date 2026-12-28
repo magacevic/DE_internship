@@ -1,3 +1,4 @@
+truncate table gold.factresult;
 
 insert into gold.factresult (
     resultid,
@@ -21,8 +22,8 @@ insert into gold.factresult (
     fastestlapspeed,
     driverstandingsid,
     cumulative_points_driver,
-    cumulative_position_driver,
-    cumulative_positiontext_driver,
+    so_far_position_driver,
+    so_far_positiontext_driver,
     wins_up_to_race
 )
 select distinct on (resultid)

@@ -22,4 +22,6 @@ select distinct
     end as season
 from silver.formula1_clean
 where race_date is not null
-order by date_id;
+order by date_id
+
+on conflict (date_id) do nothing;

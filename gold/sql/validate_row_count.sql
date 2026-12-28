@@ -100,7 +100,7 @@ select
     expected_rows,
     actual_rows,
     case
-        when expected_rows = actual_rows then 'PASS'
+        when actual_rows > 0 and expected_rows = actual_rows then 'PASS'
         else 'FAIL'
     end as validation_status
 from row_counts

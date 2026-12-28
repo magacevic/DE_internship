@@ -68,23 +68,6 @@ def load_facts(engine):
 
 def load_gold(engine):
 
-    query_truncate = text(f"""
-            TRUNCATE TABLE
-                {GOLD_SCHEMA}.factresult,
-                {GOLD_SCHEMA}.factlap,
-                {GOLD_SCHEMA}.factpitstop,
-                {GOLD_SCHEMA}.factconstructorstandings,
-                {GOLD_SCHEMA}.dimrace,
-                {GOLD_SCHEMA}.dimdate,
-                {GOLD_SCHEMA}.dimstatus,
-                {GOLD_SCHEMA}.dimconstructor,
-                {GOLD_SCHEMA}.dimdriver,
-                {GOLD_SCHEMA}.dimcircuit;
-        """)
-
-    with engine.begin() as connection:
-        connection.execute(query_truncate)
-
     load_dimensions(engine)
 
     load_facts(engine)

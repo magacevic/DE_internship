@@ -22,4 +22,15 @@ select distinct on (driverid)
     url_driver
 from silver.formula1_clean
 where driverid is not null
-order by driverid;
+order by driverid
+
+on conflict(driverid)
+do update set
+    driverref = excluded.driverref,
+    driver_code = excluded.driver_code,
+    forename = excluded.forename,
+    surname = excluded.surname,
+    dob = excluded.dob,
+    nationality = excluded.nationality,
+    usual_number = excluded.usual_number,
+    url_driver = excluded.url_driver;

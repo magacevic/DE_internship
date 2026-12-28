@@ -1,3 +1,4 @@
+truncate table gold.factpitstop;
 
 insert into gold.factpitstop (
     driverid,

@@ -144,8 +144,8 @@ create table if not exists gold.factresult(
 
     driverstandingsid int,
     cumulative_points_driver decimal(8,2),
-    cumulative_position_driver smallint,
-    cumulative_positiontext_driver varchar(255),
+    so_far_position_driver smallint,
+    so_far_positiontext_driver varchar(255),
     wins_up_to_race smallint,
 
     foreign key (raceid)

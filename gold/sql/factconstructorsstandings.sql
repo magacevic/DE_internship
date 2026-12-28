@@ -1,3 +1,4 @@
+truncate table gold.factconstructorstandings;
 
 insert into gold.factconstructorstandings (
     constructorstandingsid,
