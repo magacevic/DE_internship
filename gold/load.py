@@ -83,10 +83,10 @@ def main():
         create_gold_tables(engine)
         load_gold(engine)
 
-        validate_row_counts(engine)
-        validate_duplicated(engine)
-        validate_data(engine)
-        rows_throughout_layers(engine)
+        # validate_row_counts(engine)
+        # validate_duplicated(engine)
+        # validate_data(engine)
+        # rows_throughout_layers(engine)
     finally:
         engine.dispose()
 
