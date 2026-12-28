@@ -12,6 +12,7 @@ __pycache__/
 
 # Environment variables and secrets
 .env
+.env.docker
 
 # Large datasets
 data/raw/formula1DataEngineeringDataset.csv

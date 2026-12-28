@@ -1,7 +1,6 @@
 
 insert into gold.dimrace (
     raceid,
-    circuitid,
     race_year,
     race_round,
     grand_prix_name,
@@ -12,7 +11,6 @@ insert into gold.dimrace (
 )
 select distinct on (raceid)
     raceid,
-    circuitid,
     race_year,
     race_round,
     grand_prix_name,
@@ -26,7 +24,6 @@ order by raceid
 
 on conflict (raceid)
 do update set
-    circuitid = excluded.circuitid,
     race_year = excluded.race_year,
     race_round = excluded.race_round,
     grand_prix_name = excluded.grand_prix_name,

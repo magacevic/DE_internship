@@ -7,7 +7,8 @@ from sqlalchemy.engine import URL
 
 project_root = Path(__file__).resolve().parent
 
-load_dotenv(project_root / ".env")
+env_file = os.getenv("ENV_FILE", ".env")
+load_dotenv(project_root / env_file)
 
 # Config
 username = os.getenv("DB_USERNAME")
