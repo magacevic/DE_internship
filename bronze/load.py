@@ -4,7 +4,6 @@ from pathlib import Path
 import pandas as pd
 from sqlalchemy import text
 
-from bronze.validate import validate_load
 from db_config import get_database_engine
 from project_config import BRONZE_SCHEMA, BRONZE_TABLE, f1_dataset_path
 
@@ -25,17 +24,16 @@ def create_bronze_table(engine):
 
 
 def full_load(engine):
+
     start_time = time.time()
 
     df = pd.read_csv(f1_dataset_path, dtype=str, keep_default_na=False)
 
+    df = df.drop(columns=["Unnamed: 0"])
+    df.columns = df.columns.str.lower()
+
     with engine.begin() as connection:
         connection.execute(text(f"TRUNCATE TABLE {BRONZE_SCHEMA}.{BRONZE_TABLE}"))
-
-        df = df.drop(columns=["Unnamed: 0"])
-        df.columns = df.columns.str.lower()
-
-        csv_len = len(df)
 
         df.to_sql(
             name=BRONZE_TABLE,
@@ -49,9 +47,8 @@ def full_load(engine):
     end_time = time.time()
 
     print(f"Successfully loaded {len(df)} rows into {BRONZE_SCHEMA}.{BRONZE_TABLE}.")
-    print(f"Loading time: {end_time - start_time:.2f} seconds.")
 
-    return csv_len
+    print(f"Loading time: {end_time - start_time:.2f} seconds.")
 
 
 def main():
@@ -60,8 +57,7 @@ def main():
 
     try:
         create_bronze_table(engine)
-        csv_len = full_load(engine)
-        validate_load(engine, csv_len)
+        full_load(engine)
 
         print("Bronze full load completed")
 

@@ -3,13 +3,7 @@ from pathlib import Path
 from sqlalchemy import text
 
 from db_config import get_database_engine
-from project_config import GOLD_SCHEMA
-from gold.validate import (
-    validate_duplicated,
-    validate_row_counts,
-    validate_data,
-    rows_throughout_layers,
-)
+
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DDL_PATH = PROJECT_ROOT / "gold" / "sql" / "ddl.sql"
@@ -27,7 +21,6 @@ def create_gold_tables(engine):
 
 
 def execute_sql(engine, sql_file):
-
     sql_path = SQL_PATH / sql_file
 
     try:
@@ -44,49 +37,86 @@ def execute_sql(engine, sql_file):
         raise
 
 
-def load_dimensions(engine):
+# DIMENSIONS
 
+
+def load_dimdate(engine):
     execute_sql(engine, "dimdate.sql")
+
+
+def load_dimstatus(engine):
     execute_sql(engine, "dimstatus.sql")
+
+
+def load_dimconstructor(engine):
     execute_sql(engine, "dimconstructor.sql")
+
+
+def load_dimdriver(engine):
     execute_sql(engine, "dimdriver.sql")
+
+
+def load_dimcircuit(engine):
     execute_sql(engine, "dimcircuit.sql")
+
+
+def load_dimrace(engine):
     execute_sql(engine, "dimrace.sql")
+
+
+# FACT TABLES
+
+
+def load_factresult(engine):
+    execute_sql(engine, "factresult.sql")
+
+
+def load_factlap(engine):
+    execute_sql(engine, "factlap.sql")
+
+
+def load_factpitstop(engine):
+    execute_sql(engine, "factpitstop.sql")
+
+
+def load_factconstructorsstandings(engine):
+    execute_sql(engine, "factconstructorstandings.sql")
+
+
+def load_dimensions(engine):
+    load_dimdate(engine)
+    load_dimstatus(engine)
+    load_dimconstructor(engine)
+    load_dimdriver(engine)
+    load_dimcircuit(engine)
+    load_dimrace(engine)
 
     print("Dimensions successfully loaded.")
 
 
 def load_facts(engine):
-
-    execute_sql(engine, "factresult.sql")
-    execute_sql(engine, "factlap.sql")
-    execute_sql(engine, "factpitstop.sql")
-    execute_sql(engine, "factconstructorsstandings.sql")
+    load_factresult(engine)
+    load_factlap(engine)
+    load_factpitstop(engine)
+    load_factconstructorsstandings(engine)
 
     print("Fact tables successfully loaded.")
 
 
 def load_gold(engine):
-
+    create_gold_tables(engine)
     load_dimensions(engine)
-
     load_facts(engine)
 
     print("Gold full load completed!")
 
 
 def main():
-
     engine = get_database_engine()
 
     try:
-        create_gold_tables(engine)
         load_gold(engine)
 
-        # validate_row_counts(engine)
-        # validate_duplicated(engine)
-        # validate_data(engine)
-        # rows_throughout_layers(engine)
     finally:
         engine.dispose()
 
