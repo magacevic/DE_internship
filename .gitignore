@@ -23,3 +23,9 @@ data/raw/formula1DataEngineeringDataset.csv
 # OS files
 .DS_Store
 Thumbs.db
+
+# Airflow logs
+logs/
+
+# Airflow configuration
+airflow.cfg
