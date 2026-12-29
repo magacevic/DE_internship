@@ -1,4 +1,9 @@
+from pathlib import Path
+
+import pandas as pd
 from sqlalchemy import text
+
+from db_config import get_database_engine
 from project_config import (
     GOLD_SCHEMA,
     SILVER_SCHEMA,
@@ -6,22 +11,13 @@ from project_config import (
     BRONZE_SCHEMA,
     BRONZE_TABLE,
 )
-from db_config import get_database_engine
-import pandas as pd
-from pathlib import Path
+
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 SQL_DIR = PROJECT_ROOT / "gold" / "sql"
 
-# Validate row counts
-# Validate duplicated rows
-# Validate primary keys and if there are any null keys
-# Are there any not so logical values (such as negative age)
 
-
-# Row count validation
 def validate_row_counts(engine):
-
     sql_path = SQL_DIR / "validate_row_count.sql"
 
     with open(sql_path, "r", encoding="utf-8") as file:
@@ -40,15 +36,14 @@ def validate_row_counts(engine):
         if row["validation_status"] == "FAIL":
             raise ValueError(
                 f"Row count validation failed for {row['table_name']}: "
-                f"expected {row['expected_rows']}, got {row['actual_rows']}"
+                f"expected {row['expected_rows']}, "
+                f"got {row['actual_rows']}"
             )
 
     print("Gold row count validation passed!")
 
 
-# Validate duplicated rows
 def validate_duplicated(engine):
-
     sql_path = SQL_DIR / "validate_duplicates.sql"
 
     with open(sql_path, "r", encoding="utf-8") as file:
@@ -67,11 +62,7 @@ def validate_duplicated(engine):
     print("Gold duplicate validation passed!")
 
 
-# Validate unlogical data
-
-
 def validate_data(engine):
-
     sql_path = SQL_DIR / "validate_data.sql"
 
     with open(sql_path, "r", encoding="utf-8") as file:
@@ -105,14 +96,16 @@ def rows_throughout_layers(engine):
         (GOLD_SCHEMA, "factconstructorstandings"),
     ]
 
+    print("\nRow counts throughout layers:")
+
     with engine.connect() as connection:
         for schema, table in tables:
             query = text(f"""
-                select count(*)
-                from {schema}.{table};
+                SELECT COUNT(*)
+                FROM "{schema}"."{table}";
             """)
 
-            row_count = connection.execute(query).scalar()
+            row_count = connection.execute(query).scalar_one()
 
             print(f"{schema}.{table}: {row_count:,}")
 
@@ -121,10 +114,14 @@ def main():
     engine = get_database_engine()
 
     try:
+        print("Starting Gold validation...\n")
+
         validate_row_counts(engine)
         validate_duplicated(engine)
         validate_data(engine)
         rows_throughout_layers(engine)
+
+        print("\nAll Gold validations completed successfully!")
 
     finally:
         engine.dispose()

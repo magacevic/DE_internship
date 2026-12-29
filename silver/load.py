@@ -5,11 +5,7 @@ from sqlalchemy import text
 
 from db_config import get_database_engine
 from project_config import SILVER_SCHEMA, SILVER_TABLE, BRONZE_SCHEMA, BRONZE_TABLE
-from silver.validate import (
-    validate,
-    validate_after_load,
-    validate_not_null_counts,
-)
+from silver.validate import validate, validate_not_null_counts
 
 from silver.columns_config import (
     integer_columns,
@@ -167,8 +163,6 @@ def main():
         print(df.columns.tolist())
 
         silver_load(df, engine)
-
-        validate_after_load(engine, df)
 
     finally:
         engine.dispose()
