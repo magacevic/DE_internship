@@ -5,7 +5,6 @@ from datetime import datetime
 
 PROJECT_DIR = "/opt/airflow/dags/DE_internship"
 
-os.environ["ENV_FILE"] = ".env.docker"
 sys.path.insert(0, PROJECT_DIR)
 
 from airflow import DAG
