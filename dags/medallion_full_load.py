@@ -33,7 +33,6 @@ def run_gold_function(function_name):
 
 
 def create_main_task(task_id, module_name):
-    from airflow.operators.python import PythonOperator
 
     return PythonOperator(
         task_id=task_id,
