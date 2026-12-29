@@ -1,7 +1,7 @@
 
-CREATE SCHEMA IF NOT EXISTS silver;
+create schema if not exists silver;
 
-CREATE TABLE IF NOT EXISTS silver.formula1_clean (
+create table if not exists silver.formula1_clean (
     resultid INT,
     raceid INT,
     driverid INT,
