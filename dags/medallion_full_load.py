@@ -3,16 +3,15 @@ import sys
 import importlib
 from datetime import datetime
 
-from airflow import DAG
-from airflow.operators.python import PythonOperator
-from db_config import get_database_engine
-from gold import load
-
-# test_windows_sync
 PROJECT_DIR = "/opt/airflow/dags/DE_internship"
 
 os.environ["ENV_FILE"] = ".env.docker"
 sys.path.insert(0, PROJECT_DIR)
+
+from airflow import DAG
+from airflow.operators.python import PythonOperator
+from db_config import get_database_engine
+from gold import load
 
 
 def run_main(module_name):
