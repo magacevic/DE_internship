@@ -5,8 +5,10 @@ from datetime import datetime
 
 from airflow import DAG
 from airflow.operators.python import PythonOperator
+from db_config import get_database_engine
+from gold import load
 
-
+# test_windows_sync
 PROJECT_DIR = "/opt/airflow/dags/DE_internship"
 
 os.environ["ENV_FILE"] = ".env.docker"
@@ -22,9 +24,6 @@ def run_main(module_name):
 
 def run_gold_function(function_name):
     os.chdir(PROJECT_DIR)
-
-    from db_config import get_database_engine
-    from gold import load
 
     engine = get_database_engine()
 
