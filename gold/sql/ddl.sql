@@ -51,6 +51,7 @@ create table if not exists gold.dimcircuit(
 --dimRace has a fk towards dimdate and towards dimcircuit
 create table if not exists gold.dimrace(
     raceid int primary key not null,
+    circuitid int not null,
     race_year smallint,
     race_round smallint,
     grand_prix_name varchar(255),
@@ -60,7 +61,10 @@ create table if not exists gold.dimrace(
     quali_date date,
 
     foreign key (race_date)
-    references gold.dimdate(date_id)
+    references gold.dimdate(date_id),
+
+    foreign key (circuitid)
+    references gold.dimcircuit(circuitid)
 );
 
 
@@ -121,9 +125,7 @@ create table if not exists gold.factresult(
     raceid int not null,
     driverid int not null,
     constructorid int not null,
-    circuitid int not null,
     statusid int not null,
-    race_date date not null,
 
     number_in_race smallint,
     grid smallint,
@@ -153,12 +155,6 @@ create table if not exists gold.factresult(
     foreign key (constructorid)
         references gold.dimconstructor(constructorid),
 
-    foreign key (circuitid)
-        references gold.dimcircuit(circuitid),
-
     foreign key (statusid)
-        references gold.dimstatus(statusid),
-
-    foreign key (race_date)
-        references gold.dimdate(date_id)
+        references gold.dimstatus(statusid)
 );

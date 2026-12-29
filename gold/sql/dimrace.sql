@@ -1,6 +1,7 @@
 
 insert into gold.dimrace (
     raceid,
+    circuitid,
     race_year,
     race_round,
     grand_prix_name,
@@ -11,6 +12,7 @@ insert into gold.dimrace (
 )
 select distinct on (raceid)
     raceid,
+    circuitid,
     race_year,
     race_round,
     grand_prix_name,
