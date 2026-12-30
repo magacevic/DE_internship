@@ -10,10 +10,17 @@ project_root = Path(__file__).resolve().parent
 env_file = os.getenv("ENV_FILE", ".env")
 load_dotenv(project_root / env_file)
 
+environment = os.getenv("ENVIRONMENT", "local")
+
+if environment == "docker":
+    db_host = os.getenv("DB_HOST_DOCKER")
+else:
+    db_host = os.getenv("DB_HOST")
+
 # Config
 username = os.getenv("DB_USERNAME")
 password = os.getenv("DB_PASSWORD")
-host = os.getenv("DB_HOST")
+host = db_host
 port = int(os.getenv("DB_PORT"))
 database_name = os.getenv("DB_NAME")
 

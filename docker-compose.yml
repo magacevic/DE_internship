@@ -22,14 +22,11 @@ x-airflow-common:
   &airflow-common
   image: ${AIRFLOW_IMAGE_NAME:-apache/airflow:3.1.5}
 
-  env_file:
-    - .env.docker
 
   environment:
     &airflow-common-env
     PROJECT_DIR: /opt/airflow/dags/DE_internship
-    ENV_FILE: .env.docker
-
+    ENVIRONMENT: docker
     AIRFLOW__CORE__EXECUTOR: CeleryExecutor
     AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET}
     AIRFLOW__CORE__AUTH_MANAGER: airflow.providers.fab.auth_manager.fab_auth_manager.FabAuthManager
